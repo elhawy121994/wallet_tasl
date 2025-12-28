@@ -17,6 +17,11 @@ interface WalletRepositoryInterface
      * @return Wallet[]
      */
     public function findAll(array $filters = []): array;
+
+    /**
+     * Get total count for pagination
+     */
+    public function count(array $filters = []): int;
 }
 
 

@@ -23,8 +23,12 @@ final class TransactionController extends Controller
     public function transfer(TransferRequest $request): JsonResponse
     {
         try {
-            $idempotencyKeyValue = $request->input('idempotency_key');
-            $idempotencyKey = $this->idempotencyKeyValidator->validate($idempotencyKeyValue);
+            $idempotencyKeyValue = $request->header('Idempotency-Key');
+            // Handle case where header might be array or null
+            if (is_array($idempotencyKeyValue)) {
+                $idempotencyKeyValue = $idempotencyKeyValue[0] ?? '';
+            }
+            $idempotencyKey = $this->idempotencyKeyValidator->validate($idempotencyKeyValue ?? '');
 
             $transfer = $this->transferUseCase->execute(
                 $request->input('from_wallet_id'),

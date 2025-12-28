@@ -118,7 +118,9 @@ final class WithdrawUseCaseTest extends TestCase
 
         $idempotencyKey = new IdempotencyKey('550e8400-e29b-41d4-a716-446655440000');
 
+        // Use Case should reject zero amount (even though Money accepts 0 for balance)
         $this->expectException(InvalidAmountException::class);
+        $this->expectExceptionMessage('Amount must be a positive integer');
         $this->useCase->execute($savedWallet->id, 0, $idempotencyKey);
     }
 }

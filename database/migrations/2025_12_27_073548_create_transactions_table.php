@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->enum('type', ['deposit', 'withdraw', 'transfer']);
-            $table->foreignId('wallet_id')->constrained('wallets')->onDelete('cascade')->index();
-            $table->foreignId('related_wallet_id')->nullable()->constrained('wallets')->onDelete('cascade');
+            $table->unsignedBigInteger('wallet_id')->index(); // Foreign key added in separate migration
+            $table->unsignedBigInteger('related_wallet_id')->nullable(); // Foreign key added in separate migration
             $table->bigInteger('amount'); // always positive, in minor units
             $table->enum('debit_credit', ['debit', 'credit']); // for double-entry accounting
-            $table->foreignId('idempotency_key_id')->constrained('idempotency_keys')->onDelete('cascade')->index();
+            $table->unsignedBigInteger('idempotency_key_id')->index(); // Foreign key added in separate migration
             $table->timestamp('created_at')->index(); // for chronological queries
             
             // Indexes for filtering

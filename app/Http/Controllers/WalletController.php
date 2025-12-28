@@ -74,7 +74,7 @@ final class WalletController extends Controller
         return (new WalletResource($wallet))->response();
     }
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $filters = [];
         if ($request->has('owner_name')) {
@@ -83,10 +83,24 @@ final class WalletController extends Controller
         if ($request->has('currency')) {
             $filters['currency'] = $request->input('currency');
         }
+        if ($request->has('page')) {
+            $filters['page'] = (int) $request->input('page');
+        }
+        if ($request->has('limit')) {
+            $filters['limit'] = (int) $request->input('limit');
+        }
 
-        $wallets = $this->listWalletsUseCase->execute($filters);
+        $result = $this->listWalletsUseCase->execute($filters);
 
-        return WalletResource::collection($wallets);
+        return response()->json([
+            'data' => WalletResource::collection($result['data'])->resolve(),
+            'pagination' => [
+                'total' => $result['total'],
+                'page' => $result['page'],
+                'limit' => $result['limit'],
+                'total_pages' => $result['total_pages'],
+            ]
+        ]);
     }
 
     public function balance(int $id): JsonResponse
@@ -105,8 +119,12 @@ final class WalletController extends Controller
     public function deposit(int $id, DepositRequest $request): JsonResponse
     {
         try {
-            $idempotencyKeyValue = $request->input('idempotency_key');
-            $idempotencyKey = $this->idempotencyKeyValidator->validate($idempotencyKeyValue);
+            $idempotencyKeyValue = $request->header('Idempotency-Key');
+            // Handle case where header might be array or null
+            if (is_array($idempotencyKeyValue)) {
+                $idempotencyKeyValue = $idempotencyKeyValue[0] ?? '';
+            }
+            $idempotencyKey = $this->idempotencyKeyValidator->validate($idempotencyKeyValue ?? '');
 
             $transaction = $this->depositUseCase->execute($id, $request->input('amount'), $idempotencyKey);
 
@@ -137,8 +155,12 @@ final class WalletController extends Controller
     public function withdraw(int $id, WithdrawRequest $request): JsonResponse
     {
         try {
-            $idempotencyKeyValue = $request->input('idempotency_key');
-            $idempotencyKey = $this->idempotencyKeyValidator->validate($idempotencyKeyValue);
+            $idempotencyKeyValue = $request->header('Idempotency-Key');
+            // Handle case where header might be array or null
+            if (is_array($idempotencyKeyValue)) {
+                $idempotencyKeyValue = $idempotencyKeyValue[0] ?? '';
+            }
+            $idempotencyKey = $this->idempotencyKeyValidator->validate($idempotencyKeyValue ?? '');
 
             $transaction = $this->withdrawUseCase->execute($id, $request->input('amount'), $idempotencyKey);
 

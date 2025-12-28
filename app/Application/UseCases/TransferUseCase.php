@@ -84,6 +84,11 @@ final class TransferUseCase
                 throw new CurrencyMismatchException();
             }
 
+            // Validate amount is positive (transactions must be > 0)
+            if ($amount <= 0) {
+                throw new \App\Domain\Exceptions\InvalidAmountException('Amount must be a positive integer');
+            }
+
             $money = new Money($amount);
 
             // Check sufficient balance

@@ -9,8 +9,8 @@ final readonly class Money
     public function __construct(
         public int $amount
     ) {
-        if ($this->amount <= 0) {
-            throw new InvalidAmountException('Amount must be a positive integer');
+        if ($this->amount < 0) {
+            throw new InvalidAmountException('Amount must be a non-negative integer');
         }
     }
 
@@ -32,8 +32,8 @@ final readonly class Money
     public function subtract(Money $other): Money
     {
         $result = $this->amount - $other->amount;
-        if ($result <= 0) {
-            throw new InvalidAmountException('Resulting amount must be positive');
+        if ($result < 0) {
+            throw new InvalidAmountException('Resulting amount cannot be negative');
         }
         return new Money($result);
     }

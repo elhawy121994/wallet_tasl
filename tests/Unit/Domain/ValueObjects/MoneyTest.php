@@ -14,10 +14,10 @@ final class MoneyTest extends TestCase
         $this->assertEquals(100, $money->amount);
     }
 
-    public function test_rejects_zero_amount(): void
+    public function test_accepts_zero_amount(): void
     {
-        $this->expectException(InvalidAmountException::class);
-        new Money(0);
+        $money = new Money(0);
+        $this->assertEquals(0, $money->amount);
     }
 
     public function test_rejects_negative_amount(): void
@@ -64,9 +64,18 @@ final class MoneyTest extends TestCase
         $this->assertEquals(50, $result->amount);
     }
 
-    public function test_subtract_throws_exception_when_result_is_zero_or_negative(): void
+    public function test_subtract_allows_zero_result(): void
     {
         $money1 = new Money(100);
+        $money2 = new Money(100);
+
+        $result = $money1->subtract($money2);
+        $this->assertEquals(0, $result->amount);
+    }
+
+    public function test_subtract_throws_exception_when_result_is_negative(): void
+    {
+        $money1 = new Money(50);
         $money2 = new Money(100);
 
         $this->expectException(InvalidAmountException::class);

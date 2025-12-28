@@ -1,24 +1,91 @@
 {
   "info": {
     "name": "Wallet Service API",
-    "description": "REST API for Wallet Service with deposits, withdrawals, and transfers",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "description": "Complete REST API collection for Wallet Service with deposits, withdrawals, transfers, and transaction history",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
   },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_key",
+      "value": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "string"
+    },
+    {
+      "key": "wallet_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "wallet_id_2",
+      "value": "2",
+      "type": "string"
+    }
+  ],
   "item": [
     {
-      "name": "Health",
+      "name": "Health Check",
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
         "url": {
           "raw": "{{base_url}}/health",
           "host": ["{{base_url}}"],
           "path": ["health"]
-        }
-      }
+        },
+        "description": "Check API health status"
+      },
+      "response": []
     },
     {
-      "name": "Wallets",
+      "name": "User Management",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmed Ali\",\n  \"email\": \"ahmed.ali@example.com\",\n  \"username\": \"ahmed_ali\",\n  \"password\": \"password123\",\n  \"national_id\": \"1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Create a new user. Username must be in English only (alphanumeric and underscore)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wallet Management",
       "item": [
         {
           "name": "Create Wallet",
@@ -28,65 +95,189 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"owner_name\": \"Ahmed Ali\",\n  \"currency\": \"SAR\"\n}"
+              "raw": "{\n  \"owner_name\": \"ahmed_ali\",\n  \"currency\": \"SAR\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/wallets",
               "host": ["{{base_url}}"],
               "path": ["wallets"]
-            }
-          }
+            },
+            "description": "Create a new wallet. owner_name must be a valid username that exists in the users table."
+          },
+          "response": []
         },
         {
           "name": "Get Wallet",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
             "url": {
-              "raw": "{{base_url}}/wallets/1",
+              "raw": "{{base_url}}/wallets/{{wallet_id}}",
               "host": ["{{base_url}}"],
-              "path": ["wallets", "1"]
-            }
-          }
+              "path": ["wallets", "{{wallet_id}}"]
+            },
+            "description": "Retrieve wallet details including current balance"
+          },
+          "response": []
         },
         {
           "name": "List Wallets",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
             "url": {
-              "raw": "{{base_url}}/wallets?owner_name=Ahmed&currency=SAR",
+              "raw": "{{base_url}}/wallets?owner_name=ahmed_ali&currency=SAR&page=1&limit=15",
               "host": ["{{base_url}}"],
               "path": ["wallets"],
               "query": [
                 {
                   "key": "owner_name",
-                  "value": "Ahmed"
+                  "value": "ahmed_ali",
+                  "description": "Filter by owner name (username)",
+                  "disabled": true
                 },
                 {
                   "key": "currency",
-                  "value": "SAR"
+                  "value": "SAR",
+                  "description": "Filter by currency",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "15",
+                  "description": "Items per page (default: 15)",
+                  "disabled": true
                 }
               ]
-            }
-          }
+            },
+            "description": "List all wallets with optional filters and pagination"
+          },
+          "response": []
         },
         {
           "name": "Get Wallet Balance",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
             "url": {
-              "raw": "{{base_url}}/wallets/1/balance",
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/balance",
               "host": ["{{base_url}}"],
-              "path": ["wallets", "1", "balance"]
-            }
-          }
+              "path": ["wallets", "{{wallet_id}}", "balance"]
+            },
+            "description": "Get current wallet balance"
+          },
+          "response": []
         },
+        {
+          "name": "Get Transaction History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/transactions?type=deposit&date_from=2025-12-01&date_to=2025-12-31&page=1&limit=15",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}", "transactions"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "deposit",
+                  "description": "Filter by type: deposit, withdraw, transfer",
+                  "disabled": true
+                },
+                {
+                  "key": "date_from",
+                  "value": "2025-12-01",
+                  "description": "Start date (YYYY-MM-DD)",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2025-12-31",
+                  "description": "End date (YYYY-MM-DD)",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "15",
+                  "description": "Items per page",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get transaction history with optional filters and pagination"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Deposits & Withdrawals",
+      "item": [
         {
           "name": "Deposit",
           "request": {
@@ -94,6 +285,239 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "description": "Required: UUID format"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 10000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/deposit",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}", "deposit"]
+            },
+            "description": "Deposit funds into wallet. Amount is in minor units (10000 = 100.00 SAR). Idempotency-Key header is required."
+          },
+          "response": []
+        },
+        {
+          "name": "Withdraw",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440001",
+                "description": "Required: UUID format (use different key for each request)"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/withdraw",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}", "withdraw"]
+            },
+            "description": "Withdraw funds from wallet. Amount is in minor units (5000 = 50.00 SAR). Idempotency-Key header is required."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Transfer Between Wallets",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440002",
+                "description": "Required: UUID format"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "en",
+                "description": "Use 'ar' for Arabic"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": {{wallet_id}},\n  \"to_wallet_id\": {{wallet_id_2}},\n  \"amount\": 3000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["transfers"]
+            },
+            "description": "Transfer funds between two wallets. Same currency required. Self-transfer is not allowed. Idempotency-Key header is required."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Complete Workflow",
+      "item": [
+        {
+          "name": "1. Create User 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmed Ali\",\n  \"email\": \"ahmed@example.com\",\n  \"username\": \"ahmed_ali\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Step 1: Create first user"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Create User 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mohammed Hassan\",\n  \"email\": \"mohammed@example.com\",\n  \"username\": \"mohammed_hassan\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Step 2: Create second user"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Create Wallet 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner_name\": \"ahmed_ali\",\n  \"currency\": \"SAR\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": ["{{base_url}}"],
+              "path": ["wallets"]
+            },
+            "description": "Step 3: Create wallet for user 1"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Create Wallet 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"owner_name\": \"mohammed_hassan\",\n  \"currency\": \"SAR\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wallets",
+              "host": ["{{base_url}}"],
+              "path": ["wallets"]
+            },
+            "description": "Step 4: Create wallet for user 2"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Deposit to Wallet 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json"
               },
               {
@@ -106,19 +530,25 @@
               "raw": "{\n  \"amount\": 10000\n}"
             },
             "url": {
-              "raw": "{{base_url}}/wallets/1/deposit",
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/deposit",
               "host": ["{{base_url}}"],
-              "path": ["wallets", "1", "deposit"]
-            }
-          }
+              "path": ["wallets", "{{wallet_id}}", "deposit"]
+            },
+            "description": "Step 5: Deposit 100.00 SAR to wallet 1"
+          },
+          "response": []
         },
         {
-          "name": "Withdraw",
+          "name": "6. Withdraw from Wallet 1",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json"
               },
               {
@@ -128,53 +558,28 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": 5000\n}"
+              "raw": "{\n  \"amount\": 3000\n}"
             },
             "url": {
-              "raw": "{{base_url}}/wallets/1/withdraw",
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/withdraw",
               "host": ["{{base_url}}"],
-              "path": ["wallets", "1", "withdraw"]
-            }
-          }
+              "path": ["wallets", "{{wallet_id}}", "withdraw"]
+            },
+            "description": "Step 6: Withdraw 30.00 SAR from wallet 1"
+          },
+          "response": []
         },
         {
-          "name": "Get Transaction History",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/wallets/1/transactions?type=deposit&page=1&limit=15",
-              "host": ["{{base_url}}"],
-              "path": ["wallets", "1", "transactions"],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "deposit"
-                },
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "limit",
-                  "value": "15"
-                }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Transfers",
-      "item": [
-        {
-          "name": "Transfer",
+          "name": "7. Transfer from Wallet 1 to Wallet 2",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json"
               },
               {
@@ -184,25 +589,75 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"from_wallet_id\": 1,\n  \"to_wallet_id\": 2,\n  \"amount\": 3000\n}"
+              "raw": "{\n  \"from_wallet_id\": {{wallet_id}},\n  \"to_wallet_id\": {{wallet_id_2}},\n  \"amount\": 5000\n}"
             },
             "url": {
               "raw": "{{base_url}}/transfers",
               "host": ["{{base_url}}"],
               "path": ["transfers"]
-            }
-          }
+            },
+            "description": "Step 7: Transfer 50.00 SAR from wallet 1 to wallet 2"
+          },
+          "response": []
+        },
+        {
+          "name": "8. Check Wallet 1 Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/balance",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}", "balance"]
+            },
+            "description": "Step 8: Check balance of wallet 1 (should be 2000 = 20.00 SAR)"
+          },
+          "response": []
+        },
+        {
+          "name": "9. Check Wallet 2 Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id_2}}/balance",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id_2}}", "balance"]
+            },
+            "description": "Step 9: Check balance of wallet 2 (should be 5000 = 50.00 SAR)"
+          },
+          "response": []
+        },
+        {
+          "name": "10. Get Transaction History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}", "transactions"]
+            },
+            "description": "Step 10: Get transaction history for wallet 1"
+          },
+          "response": []
         }
       ]
     }
-  ],
-  "variable": [
-    {
-      "key": "base_url",
-      "value": "http://localhost:8000/api"
-    }
   ]
 }
-
-
-

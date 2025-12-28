@@ -17,7 +17,7 @@ final class Wallet
 
     public function hasSufficientBalance(Money $amount): bool
     {
-        return $this->balance->isGreaterThan($amount) || $this->balance->equals($amount);
+        return $this->balance->amount >= $amount->amount;
     }
 
     public function deposit(Money $amount): void

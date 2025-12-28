@@ -39,6 +39,11 @@ final class DepositUseCase
             throw new \InvalidArgumentException('Wallet not found');
         }
 
+        // Validate amount is positive (transactions must be > 0)
+        if ($amount <= 0) {
+            throw new \App\Domain\Exceptions\InvalidAmountException('Amount must be a positive integer');
+        }
+
         $money = new Money($amount);
         $now = $this->clock->now();
 

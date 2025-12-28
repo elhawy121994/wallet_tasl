@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('idempotency_keys', function (Blueprint $table) {
             $table->id();
             $table->string('key')->unique()->index(); // UUID
-            $table->foreignId('wallet_id')->nullable()->constrained('wallets')->onDelete('cascade')->index();
+            $table->unsignedBigInteger('wallet_id')->nullable()->index(); // Foreign key added in separate migration
             $table->bigInteger('amount');
             $table->enum('type', ['deposit', 'withdraw', 'transfer']);
             $table->timestamp('processed_at')->nullable();

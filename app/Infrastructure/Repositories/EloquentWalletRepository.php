@@ -63,7 +63,35 @@ final class EloquentWalletRepository implements WalletRepositoryInterface
             $query->where('currency', $filters['currency']);
         }
 
+        $query->orderBy('created_at', 'desc');
+
+        if (isset($filters['limit'])) {
+            $query->limit($filters['limit']);
+        }
+
+        if (isset($filters['offset'])) {
+            $query->offset($filters['offset']);
+        }
+
         return $query->get()->map(fn($model) => $this->toEntity($model))->toArray();
+    }
+
+    /**
+     * Get total count for pagination
+     */
+    public function count(array $filters = []): int
+    {
+        $query = WalletModel::query();
+
+        if (isset($filters['owner_name'])) {
+            $query->where('owner_name', $filters['owner_name']);
+        }
+
+        if (isset($filters['currency'])) {
+            $query->where('currency', $filters['currency']);
+        }
+
+        return $query->count();
     }
 
     private function toEntity(WalletModel $model): Wallet
