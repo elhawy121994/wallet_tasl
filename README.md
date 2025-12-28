@@ -62,8 +62,8 @@ HTTP Layer
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd WalleTask
+git clone git@github.com:elhawy121994/wallet_service.git
+cd wallet_service
 ```
 
 2. Install dependencies:
